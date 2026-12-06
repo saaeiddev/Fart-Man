@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#17243b">
+<title>FART MAN — Eat. Toot. Fly.</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@700;800;900&display=swap');
+:root{--ink:#17243b;--cream:#fff8e9;--orange:#ff8b38;--lime:#c8f36a;--pink:#ff6b85;--blue:#6bc9f4}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#111b2d;color:var(--cream);font-family:Fredoka,system-ui,sans-serif}
+body{display:grid;place-items:center;padding:18px;overflow-x:hidden;background:radial-gradient(ellipse at 50% 0%,#263d5a 0,#111b2d 68%)}
+button{font:inherit;border:0;cursor:pointer;touch-action:manipulation}
+.game-shell{width:min(1100px,100%);margin:auto}
+.brand-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 4px 12px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-mark{width:44px;height:44px;display:grid;place-items:center;background:var(--lime);color:var(--ink);border-radius:14px;font-size:25px;box-shadow:0 4px 0 #83b63a;transform:rotate(-7deg)}
+.brand h1{font-size:clamp(23px,4vw,36px);line-height:1;margin:0;font-weight:700;letter-spacing:1px}
+.brand h1 span{color:var(--lime)}
+.tagline{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#b9c9db;margin-top:4px}
+.sound-controls{display:flex;gap:8px}
+.sound-btn{padding:10px 13px;border-radius:12px;background:#243650;color:#eaf3ff;border:1px solid #405876;font-size:13px;font-weight:700;transition:.15s}
+.sound-btn:hover{transform:translateY(-2px);background:#304968}
+.sound-btn.off{opacity:.55}
+.stage{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border:5px solid #e8f4ff;border-radius:24px;background:#83d8f6;box-shadow:0 18px 55px #0008,0 7px 0 #8ba2b8}
+canvas{display:block;width:100%;height:100%;touch-action:manipulation}
+.hud{position:absolute;inset:15px 17px auto;display:flex;align-items:flex-start;justify-content:space-between;pointer-events:none;gap:12px}
+.hud-left,.hud-right{display:flex;gap:9px;align-items:flex-start}
+.pill{background:#15243bdc;border:1px solid #ffffff3b;border-radius:13px;padding:8px 12px;box-shadow:0 4px 0 #0b1424a8;min-width:76px}
+.pill small{display:block;font-size:9px;letter-spacing:1.5px;color:#b8c8dd;font-weight:700}
+.pill strong{font-size:20px;line-height:1.2;color:#fff}
+.gas-box{width:154px}
+.gas-track{height:9px;margin-top:6px;border-radius:9px;background:#ffffff30;overflow:hidden;border:1px solid #ffffff25}
+.gas-fill{height:100%;width:0;background:linear-gradient(90deg,#9de74b,#f5ed62,#ff9b43);border-radius:9px;transition:width .12s}
+.overlay{position:absolute;inset:0;display:grid;place-items:center;padding:20px;background:linear-gradient(180deg,#0d193c88,#10192fcc);backdrop-filter:blur(4px);transition:opacity .2s,visibility .2s}
+.overlay.hidden{opacity:0;visibility:hidden;pointer-events:none}
+.modal{width:min(440px,95%);padding:clamp(20px,4vw,34px);border:2px solid #ffffff55;border-radius:25px;text-align:center;background:linear-gradient(145deg,#fff8e9,#f2e7d0);color:var(--ink);box-shadow:0 14px 0 #9c7658,0 25px 55px #0008}
+.hero-emoji{font-size:clamp(53px,8vw,82px);line-height:1.05;filter:drop-shadow(0 6px 0 #0002);margin-bottom:6px}
+.modal h2{font-size:clamp(30px,5vw,43px);line-height:1;margin:4px 0 10px;font-weight:700}
+.modal h2 span{color:#e66c28}
+.modal p{font-size:15px;line-height:1.5;margin:8px auto 17px;max-width:330px;color:#45536a}
+.primary-btn{padding:14px 26px;border-radius:15px;background:var(--orange);color:white;font-size:18px;font-weight:700;box-shadow:0 5px 0 #c45b1d;transition:.13s}
+.primary-btn:hover{transform:translateY(-2px);box-shadow:0 7px 0 #c45b1d}
+.primary-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #c45b1d}
+.howto{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:17px}
+.key{padding:6px 10px;border-radius:9px;background:#e4e0d5;font-size:12px;font-weight:800;color:#526078}
+.mobile-controls{display:none;position:absolute;inset:auto 13px 13px;justify-content:space-between;align-items:end;pointer-events:none}
+.touch-btn{pointer-events:auto;border-radius:50%;width:65px;height:65px;background:#162844d9;color:white;border:2px solid #ffffff88;box-shadow:0 4px 0 #091324a8;font-weight:800;font-size:12px;line-height:1.1}
+.touch-btn.jump{background:#6b9edddf}
+.touch-btn.fart{width:82px;height:82px;background:#ff8b38ed;font-size:13px;border-color:#ffe1ba}
+.touch-btn:active{transform:scale(.94)}
+.footer{display:flex;justify-content:space-between;gap:12px;color:#9daec2;font-size:12px;margin:14px 5px 0}
+.footer strong{color:#d8e6f4}
+@media(max-width:650px){body{padding:10px}.brand-row{margin-bottom:8px}.brand-mark{width:37px;height:37px;font-size:21px}.tagline{font-size:9px}.sound-btn{padding:8px 9px;font-size:11px}.stage{border-width:3px;border-radius:17px}.hud{inset:8px 8px auto;gap:5px}.hud-left,.hud-right{gap:5px}.pill{padding:5px 7px;border-radius:9px;min-width:56px}.pill small{font-size:7px}.pill strong{font-size:15px}.gas-box{width:108px}.gas-track{height:7px;margin-top:4px}.mobile-controls{display:flex}.footer{font-size:10px}.modal p{font-size:13px}}
+@media(max-width:430px){.brand h1{font-size:21px}.tagline{letter-spacing:1px}.sound-btn{font-size:10px;padding:7px}.sound-controls{gap:5px}.brand{gap:7px}.hud-right .pill:first-child{display:none}}
+</style>
+</head>
+<body>
+<main class="game-shell">
+  <header class="brand-row">
+    <div class="brand">
+      <div class="brand-mark">💨</div>
+      <div><h1>FART <span>MAN</span></h1><div class="tagline">Eat. Toot. Fly.</div></div>
+    </div>
+    <div class="sound-controls">
+      <button class="sound-btn" id="musicToggle" aria-label="Toggle music">♫ MUSIC ON</button>
+      <button class="sound-btn" id="soundToggle" aria-label="Toggle sound effects">🔊 SFX ON</button>
+    </div>
+  </header>
+
+  <section class="stage" id="stage" aria-label="Fart Man game">
+    <canvas id="gameCanvas" width="960" height="540"></canvas>
+    <div class="hud">
+      <div class="hud-left">
+        <div class="pill"><small>SCORE</small><strong id="score">0000</strong></div>
+        <div class="pill"><small>BEST</small><strong id="best">0000</strong></div>
+      </div>
+      <div class="hud-right">
+        <div class="pill gas-box"><small>GAS POWER 💨</small><div class="gas-track"><div class="gas-fill" id="gasFill"></div></div></div>
+        <div class="pill"><small>LEVEL</small><strong id="level">01</strong></div>
+      </div>
+    </div>
+
+    <div class="overlay" id="startScreen">
+      <div class="modal">
+        <div class="hero-emoji">🦸‍♂️💨</div>
+        <h2>FART <span>MAN!</span></h2>
+        <p>One hero. Too many beans. A city full of obstacles. Eat your way to maximum gas power and blast through trouble!</p>
+        <button class="primary-btn" id="startBtn">LET'S RIP! 💨</button>
+        <div class="howto"><span class="key">SPACE / ↑ JUMP</span><span class="key">F / SHIFT FART BOOST</span></div>
+      </div>
+    </div>
+
+    <div class="overlay hidden" id="gameOverScreen">
+      <div class="modal">
+        <div class="hero-emoji">😵‍💫💨</div>
+        <h2>OH, <span>THE HUMANITY!</span></h2>
+        <p id="finalText">That was a close one. Maybe lay off the beans next time?</p>
+        <button class="primary-btn" id="restartBtn">RUN IT BACK! ↻</button>
+        <div class="howto"><span class="key">SPACE TO JUMP</span><span class="key">F TO FART</span></div>
+      </div>
+    </div>
+
+    <div class="mobile-controls">
+      <button class="touch-btn jump" id="jumpBtn">JUMP<br>⬆</button>
+      <button class="touch-btn fart" id="fartBtn">FART<br>BOOST 💨</button>
+    </div>
+  </section>
+  <footer class="footer"><span><strong>TIP:</strong> Beans, broccoli & tacos refill your gas meter.</span><span>Made for maximum silliness.</span></footer>
+</main>
+
+<script>
+(function(){
+'use strict';
+const canvas=document.getElementById('gameCanvas');
+const ctx=canvas.getContext('2d');
+const scoreEl=document.getElementById('score');
+const bestEl=document.getElementById('best');
+const gasFill=document.getElementById('gasFill');
+const levelEl=document.getElementById('level');
+const startScreen=document.getElementById('startScreen');
+const overScreen=document.getElementById('gameOverScreen');
+const stage=document.getElementById('stage');
+let W=960,H=540;
+let state='ready',lastTime=0,score=0,best=0,distance=0,worldSpeed=350,spawnTimer=1.3,foodTimer=1.5,shake=0;
+let obstacles=[],foods=[],particles=[],clouds=[],groundMarks=[];
+let musicOn=true,sfxOn=true,audio=null,musicTimer=null,musicStep=0;
+let player={x:156,y:420,vy:0,gas:25,boost:0,run:0,blink:0,face:0};
+const groundY=420;
+const rand=(a,b)=>a+Math.random()*(b-a);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const formatScore=n=>String(Math.floor(n)).padStart(4,'0');
+try{best=Number(localStorage.getItem('fartman-best')||0)}catch(e){best=0}
+bestEl.textContent=formatScore(best);
+
+function resize(){
+  const rect=stage.getBoundingClientRect();
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  canvas.width=Math.round(rect.width*dpr);
+  canvas.height=Math.round(rect.height*dpr);
+  ctx.setTransform(canvas.width/960,0,0,canvas.height/540,0,0);
+}
+window.addEventListener('resize',resize);
+resize();
+
+function ensureAudio(){
+  if(!audio){
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC)return;
+    const ac=new AC();
+    const master=ac.createGain();master.gain.value=.78;master.connect(ac.destination);
+    const sfx=ac.createGain();sfx.gain.value=1;sfx.connect(master);
+    const music=ac.createGain();music.gain.value=.26;music.connect(master);
+    audio={ac,master,sfx,music};
+  }
+  if(audio.ac.state==='suspended')audio.ac.resume();
+}
+function tone(freq,duration,type,volume,bus,slide){
+  if(!audio)return;
+  const ac=audio.ac,osc=ac.createOscillator(),gain=ac.createGain();
+  osc.type=type||'triangle';osc.frequency.setValueAtTime(Math.max(20,freq),ac.currentTime);
+  if(slide)osc.frequency.exponentialRampToValueAtTime(Math.max(20,slide),ac.currentTime+duration);
+  gain.gain.setValueAtTime(.0001,ac.currentTime);
+  gain.gain.exponentialRampToValueAtTime(Math.max(.0002,volume),ac.currentTime+.012);
+  gain.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+duration);
+  osc.connect(gain);gain.connect(bus||audio.sfx);osc.start();osc.stop(ac.currentTime+duration+.03);
+}
+function noiseBurst(duration,volume,filterFreq,bus){
+  if(!audio)return;
+  const ac=audio.ac,length=Math.max(1,Math.floor(ac.sampleRate*duration));
+  const buffer=ac.createBuffer(1,length,ac.sampleRate),data=buffer.getChannelData(0);
+  for(let i=0;i<length;i++)data[i]=(Math.random()*2-1)*(1-i/length);
+  const src=ac.createBufferSource(),filter=ac.createBiquadFilter(),gain=ac.createGain();
+  src.buffer=buffer;filter.type='lowpass';filter.frequency.value=filterFreq||1000;
+  gain.gain.setValueAtTime(volume,ac.currentTime);gain.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+duration);
+  src.connect(filter);filter.connect(gain);gain.connect(bus||audio.sfx);src.start();
+}
+function fartSound(power){
+  if(!audio||!sfxOn)return;
+  const ac=audio.ac,t=ac.currentTime,d=.48+power*.18;
+  const osc=ac.createOscillator(),g=ac.createGain(),filter=ac.createBiquadFilter();
+  osc.type='sawtooth';osc.frequency.setValueAtTime(92+power*14,t);
+  osc.frequency.exponentialRampToValueAtTime(39,t+d*.72);
+  osc.frequency.linearRampToValueAtTime(62,t+d);
+  filter.type='lowpass';filter.frequency.setValueAtTime(440,t);filter.frequency.exponentialRampToValueAtTime(170,t+d);
+  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.42,t+.045);g.gain.setValueAtTime(.32,t+d*.5);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  osc.connect(filter);filter.connect(g);g.connect(audio.sfx);osc.start(t);osc.stop(t+d+.03);
+  noiseBurst(d*.82,.18,430,audio.sfx);
+  tone(110,.16,'square',.12,audio.sfx,68);
+}
+function crunchSound(){if(!audio||!sfxOn)return;noiseBurst(.12,.22,2100,audio.sfx);tone(420,.09,'triangle',.12,audio.sfx,240)}
+function jumpSound(){if(!audio||!sfxOn)return;tone(250,.2,'sine',.17,audio.sfx,620)}
+function boingSound(){if(!audio||!sfxOn)return;tone(180,.32,'triangle',.22,audio.sfx,620);tone(370,.18,'sine',.08,audio.sfx,840)}
+function crashSound(){if(!audio||!sfxOn)return;noiseBurst(.32,.3,700,audio.sfx);tone(120,.4,'sawtooth',.16,audio.sfx,45)}
+function laughSound(){if(!audio||!sfxOn)return;[440,520,410,590].forEach((n,i)=>setTimeout(()=>tone(n,.11,'square',.055,audio.sfx,n*1.14),i*105))}
+function startMusic(){
+  if(!audio||!musicOn||musicTimer)return;
+  musicStep=0;
+  const bass=[82.4,0,82.4,0,110,0,98,0,73.4,0,73.4,0,98,0,110,0];
+  const melody=[523,0,659,0,784,0,659,0,587,0,698,0,880,0,698,0];
+  const chords=[261.6,0,0,0,329.6,0,0,0,392,0,0,0,329.6,0,0,0];
+  const step=()=>{
+    if(!audio||!musicOn)return;
+    const t=audio.ac.currentTime;
+    const b=bass[musicStep%16],m=melody[musicStep%16],c=chords[musicStep%16];
+    if(b)tone(b,.19,'triangle',.12,audio.music,b*.98);
+    if(m)tone(m,.105,'square',.045,audio.music,m*1.015);
+    if(c)tone(c,.28,'triangle',.035,audio.music,c*1.5);
+    if(musicStep%4===0)noiseBurst(.035,.035,5500,audio.music);
+    musicStep++;
+  };
+  step();musicTimer=setInterval(step,155);
+}
+function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null}}
+function syncAudioButtons(){
+  const m=document.getElementById('musicToggle'),s=document.getElementById('soundToggle');
+  m.textContent=musicOn?'♫ MUSIC ON':'♫ MUSIC OFF';m.classList.toggle('off',!musicOn);
+  s.textContent=sfxOn?'🔊 SFX ON':'🔇 SFX OFF';s.classList.toggle('off',!sfxOn);
+  if(audio){audio.music.gain.setTargetAtTime(musicOn?.26:0,audio.ac.currentTime,.04);audio.sfx.gain.setTargetAtTime(sfxOn?1:0,audio.ac.currentTime,.025)}
+}
+document.getElementById('musicToggle').addEventListener('click',()=>{musicOn=!musicOn;ensureAudio();if(musicOn)startMusic();else stopMusic();syncAudioButtons()});
+document.getElementById('soundToggle').addEventListener('click',()=>{sfxOn=!sfxOn;ensureAudio();syncAudioButtons()});
+
+function resetGame(){
+  score=0;distance=0;worldSpeed=350;spawnTimer=1.25;foodTimer=1.1;shake=0;
+  obstacles=[];foods=[];particles=[];player={x:156,y:groundY,vy:0,gas:25,boost:0,run:0,blink:0,face:0};
+  scoreEl.textContent='0000';gasFill.style.width='25%';levelEl.textContent='01';
+}
+function startGame(){
+  ensureAudio();resetGame();state='playing';startScreen.classList.add('hidden');overScreen.classList.add('hidden');
+  if(musicOn)startMusic();
+  lastTime=performance.now();requestAnimationFrame(loop);
+}
+function endGame(){
+  if(state!=='playing')return;
+  state='over';crashSound();laughSound();stopMusic();
+  if(score>best){best=score;bestEl.textContent=formatScore(best);try{localStorage.setItem('fartman-best',String(best))}catch(e){}}
+  document.getElementById('finalText').textContent='You scored '+formatScore(score)+' points. Your digestive system will be remembered.';
+  overScreen.classList.remove('hidden');
+}
+document.getElementById('startBtn').addEventListener('click',startGame);
+document.getElementById('restartBtn').addEventListener('click',startGame);
+
+function addParticles(x,y,count,color,kind){
+  for(let i=0;i<count;i++)particles.push({x,y,vx:rand(-190,190),vy:rand(-240,80),life:rand(.35,.8),max:.8,size:rand(4,11),color:color||'#b9e85f',kind:kind||'dot'});
+}
+function jump(){
+  if(state!=='playing')return;
+  if(player.y>=groundY-1){player.vy=-640;jumpSound();addParticles(player.x,groundY-3,5,'#fff1c8','dot')}
+}
+function fartBoost(){
+  if(state!=='playing'||player.gas<25)return;
+  player.gas-=25;player.vy=Math.min(player.vy,-990);player.boost=.72;shake=9;
+  fartSound(1);addParticles(player.x-28,player.y-28,24,'#c7ee75','cloud');
+  addParticles(player.x-20,player.y-16,13,'#fff1c8','dot');
+}
+function spawnObstacle(){
+  const type=Math.random()<.48?'bin':Math.random()<.5?'cones':'crate';
+  obstacles.push({x:1010,type,w:type==='cones'?48:58,h:type==='bin'?76:type==='crate'?57:62,passed:false});
+  spawnTimer=rand(1.45,2.18)-Math.min(.38,(worldSpeed-350)/1000);
+}
+function spawnFood(){
+  const type=['beans','broccoli','taco','chili'][Math.floor(Math.random()*4)];
+  foods.push({x:1010,y:rand(275,365),type,phase:rand(0,6.28),taken:false});
+  foodTimer=rand(1.65,2.65);
+}
+function update(dt){
+  distance+=worldSpeed*dt;
+  worldSpeed=Math.min(620,350+distance*.009);
+  score+=dt*(10+worldSpeed*.012);
+  player.run+=dt*13;player.blink=Math.max(0,player.blink-dt);player.boost=Math.max(0,player.boost-dt);
+  if(player.blink===0&&Math.random()<.006)player.blink=.14;
+  player.vy+=1620*dt;player.y+=player.vy*dt;
+  if(player.y>groundY){player.y=groundY;player.vy=0}
+  if(player.boost>0)player.vy-=150*dt;
+  player.gas=clamp(player.gas+dt*.75,0,100);
+  spawnTimer-=dt;foodTimer-=dt;
+  if(spawnTimer<=0)spawnObstacle();
+  if(foodTimer<=0)spawnFood();
+  for(const o of obstacles){
+    o.x-=worldSpeed*dt;
+    const hitX=player.x+29>o.x+7&&player.x-24<o.x+o.w-7;
+    const hitY=player.y>groundY-o.h+15;
+    if(hitX&&hitY&&player.boost<=0){endGame();return}
+    if(!o.passed&&o.x+o.w<player.x){o.passed=true;score+=20;addParticles(player.x,groundY-45,4,'#fff1c8','dot')}
+  }
+  obstacles=obstacles.filter(o=>o.x>-100);
+  for(const f of foods){
+    f.x-=worldSpeed*dt;f.phase+=dt*4;
+    if(!f.taken&&Math.abs(f.x-player.x)<45&&Math.abs((f.y+Math.sin(f.phase)*7)-(player.y-53))<70){
+      f.taken=true;player.gas=clamp(player.gas+(f.type==='taco'?32:24),0,100);score+=50;crunchSound();
+      addParticles(f.x,f.y,13,'#d7f47b','dot');
+      if(Math.random()<.5)laughSound();
+    }
+  }
+  foods=foods.filter(f=>f.x>-70&&!f.taken);
+  for(const p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=360*dt;p.life-=dt}
+  particles=particles.filter(p=>p.life>0);
+  shake=Math.max(0,shake-dt*28);
+  scoreEl.textContent=formatScore(score);gasFill.style.width=player.gas+'%';
+  levelEl.textContent=String(1+Math.floor(distance/4500)).padStart(2,'0');
+}
+
+function roundedRect(c,x,y,w,h,r,fill,stroke){
+  c.beginPath();c.roundRect(x,y,w,h,r);if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=3;c.stroke()}
+}
+function drawCloud(x,y,s){
+  ctx.fillStyle='#ffffffc9';ctx.beginPath();ctx.arc(x,y,22*s,0,Math.PI*2);ctx.arc(x+25*s,y-9*s,29*s,0,Math.PI*2);ctx.arc(x+55*s,y,21*s,0,Math.PI*2);ctx.rect(x-1*s,y,58*s,18*s);ctx.fill();
+}
+function drawBackground(){
+  const sky=ctx.createLinearGradient(0,0,0,540);sky.addColorStop(0,'#76cef1');sky.addColorStop(.7,'#c5eff0');sky.addColorStop(1,'#e4f4cf');ctx.fillStyle=sky;ctx.fillRect(0,0,960,540);
+  ctx.fillStyle='#ffe18a';ctx.beginPath();ctx.arc(790,103,43,0,Math.PI*2);ctx.fill();
+  const cloudOffset=(distance*.12)%1160;
+  drawCloud(80-cloudOffset,103,.8);drawCloud(520-cloudOffset,72,.58);drawCloud(1050-cloudOffset,135,.72);
+  ctx.fillStyle='#96d7b6';ctx.beginPath();ctx.moveTo(0,350);ctx.quadraticCurveTo(170,255,330,350);ctx.quadraticCurveTo(500,245,700,350);ctx.quadraticCurveTo(850,260,960,325);ctx.lineTo(960,445);ctx.lineTo(0,445);ctx.fill();
+  ctx.fillStyle='#6ebd9b';ctx.beginPath();ctx.moveTo(0,383);ctx.quadraticCurveTo(180,315,370,392);ctx.quadraticCurveTo(570,305,760,390);ctx.quadraticCurveTo(870,335,960,380);ctx.lineTo(960,450);ctx.lineTo(0,450);ctx.fill();
+  const shift=(distance*.27)%280;
+  for(let i=-1;i<5;i++){
+    const x=i*280-shift;
+    ctx.fillStyle=i%2?'#e4a77d':'#d18c77';
+    ctx.fillRect(x+25,245,96,185);ctx.fillRect(x+120,285,85,145);
+    ctx.fillStyle='#fff0c8';
+    for(let r=0;r<4;r++)for(let c=0;c<2;c++){ctx.fillRect(x+40+c*43,264+r*38,18,22);ctx.fillRect(x+133+c*38,304+r*38,15,20)}
+    ctx.fillStyle='#678d75';ctx.fillRect(x+12,410,220,17);
+    ctx.fillStyle='#4e9f71';ctx.beginPath();ctx.arc(x+230,366,32,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#8c684f';ctx.fillRect(x+224,390,12,40);
+  }
+  ctx.fillStyle='#4da76b';ctx.fillRect(0,424,960,116);
+  ctx.fillStyle='#7dc65f';ctx.fillRect(0,424,960,12);
+  ctx.fillStyle='#368a57';ctx.fillRect(0,436,960,8);
+  const markShift=(distance*.95)%140;
+  for(let i=-1;i<9;i++){
+    const x=i*140-markShift;
+    ctx.fillStyle='#b8e889';ctx.fillRect(x,463,67,6);
+    ctx.fillStyle='#fff3c9';ctx.fillRect(x+27,482,18,5);
+  }
+  ctx.fillStyle='#2d784f';ctx.fillRect(0,520,960,20);
+}
+function drawBean(x,y,s){
+  ctx.save();ctx.translate(x,y);ctx.rotate(Math.sin(x*.03)*.12);ctx.fillStyle='#8f593b';ctx.strokeStyle='#603b2c';ctx.lineWidth=3;
+  ctx.beginPath();ctx.ellipse(0,0,13*s,9*s,-.4,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#dca16c';ctx.beginPath();ctx.ellipse(-4,-2,4*s,2*s,-.4,0,Math.PI*2);ctx.fill();ctx.restore();
+}
+function drawFood(f){
+  const y=f.y+Math.sin(f.phase)*7,x=f.x;ctx.save();ctx.translate(x,y);
+  ctx.fillStyle='#15243b22';ctx.beginPath();ctx.ellipse(0,24,24,7,0,0,Math.PI*2);ctx.fill();
+  if(f.type==='beans'){
+    drawBean(-10,2,.95);drawBean(8,-5,1.05);drawBean(15,9,.72);
+  }else if(f.type==='broccoli'){
+    ctx.fillStyle='#70a94b';ctx.fillRect(-6,0,12,19);ctx.fillStyle='#318c53';
+    ctx.beginPath();ctx.arc(-10,-5,12,0,Math.PI*2);ctx.arc(3,-12,14,0,Math.PI*2);ctx.arc(14,-3,11,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#a5d966';ctx.beginPath();ctx.arc(-10,-8,4,0,Math.PI*2);ctx.arc(3,-17,4,0,Math.PI*2);ctx.fill();
+  }else if(f.type==='taco'){
+    ctx.fillStyle='#f0bd52';ctx.strokeStyle='#b87931';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-22,8);ctx.quadraticCurveTo(-15,-21,0,-15);ctx.quadraticCurveTo(17,-18,23,8);ctx.quadraticCurveTo(0,22,-22,8);ctx.fill();ctx.stroke();
+    ctx.fillStyle='#6aaf4b';ctx.fillRect(-13,-3,27,6);ctx.fillStyle='#e65d42';ctx.fillRect(-8,3,19,4);
+  }else{
+    ctx.fillStyle='#ef563f';ctx.strokeStyle='#a93f35';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-8,12);ctx.quadraticCurveTo(-24,-3,-9,-18);ctx.quadraticCurveTo(5,-30,18,-14);ctx.quadraticCurveTo(24,2,7,15);ctx.quadraticCurveTo(0,21,-8,12);ctx.fill();ctx.stroke();
+    ctx.strokeStyle='#4f9a58';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(7,-14);ctx.quadraticCurveTo(13,-28,22,-25);ctx.stroke();
+  }
+  ctx.restore();
+}
+function drawObstacle(o){
+  const x=o.x,y=groundY;
+  if(o.type==='bin'){
+    ctx.fillStyle='#17243b30';ctx.beginPath();ctx.ellipse(x+29,y+2,37,8,0,0,Math.PI*2);ctx.fill();
+    roundedRect(ctx,x+5,y-70,48,68,9,'#667b83','#40565e');
+    ctx.fillStyle='#8fa2a8';ctx.fillRect(x+1,y-75,56,11);ctx.fillStyle='#40565e';ctx.fillRect(x+14,y-55,30,4);ctx.fillRect(x+14,y-42,30,4);
+    ctx.fillStyle='#f2d76b';ctx.font='bold 20px Fredoka';ctx.fillText('!',x+24,y-17);
+  }else if(o.type==='cones'){
+    ctx.fillStyle='#17243b30';ctx.beginPath();ctx.ellipse(x+24,y+2,34,8,0,0,Math.PI*2);ctx.fill();
+    for(let i=0;i<2;i++){const xx=x+i*24;ctx.fillStyle='#ff8a3d';ctx.beginPath();ctx.moveTo(xx+12,y-62);ctx.lineTo(xx+24,y);ctx.lineTo(xx,y);ctx.closePath();ctx.fill();ctx.fillStyle='#fff0ce';ctx.fillRect(xx+5,y-24,15,7)}
+    ctx.fillStyle='#d76b32';ctx.fillRect(x-2,y-2,53,5);
+  }else{
+    ctx.fillStyle='#17243b30';ctx.beginPath();ctx.ellipse(x+28,y+2,36,8,0,0,Math.PI*2);ctx.fill();
+    roundedRect(ctx,x+1,y-56,56,54,4,'#b67c4e','#835634');
+    ctx.strokeStyle='#e5b47c';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x+1,y-28);ctx.lineTo(x+57,y-28);ctx.moveTo(x+28,y-56);ctx.lineTo(x+28,y-2);ctx.stroke();
+    ctx.fillStyle='#fff0ce';ctx.font='bold 15px Fredoka';ctx.fillText('FRAGILE',x+5,y-34);
+  }
+}
+function drawCharacter(){
+  const x=player.x,y=player.y,run=Math.sin(player.run),air=y<groundY-2;
+  ctx.save();ctx.translate(x,y);
+  if(player.boost>0)ctx.rotate(-.16);
+  // cape
+  ctx.fillStyle='#e95653';ctx.beginPath();ctx.moveTo(-17,-93);ctx.quadraticCurveTo(-62,-77- run*7,-66,-30);ctx.quadraticCurveTo(-39,-38,-20,-52);ctx.closePath();ctx.fill();
+  // legs
+  ctx.strokeStyle='#253b6b';ctx.lineWidth=13;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(-8,-28);ctx.lineTo(-12+run*13,-10);ctx.lineTo(-18-run*13,0);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(10,-28);ctx.lineTo(16-run*13,-10);ctx.lineTo(20+run*13,0);ctx.stroke();
+  // boots
+  roundedRect(ctx,-34+run*8,-7,26,10,5,'#f3a342');roundedRect(ctx,10-run*8,-7,27,10,5,'#f3a342');
+  // body
+  roundedRect(ctx,-23,-91,46,65,16,'#f4f1dc','#293c55');
+  ctx.fillStyle='#4e91d5';ctx.beginPath();ctx.moveTo(-20,-73);ctx.lineTo(20,-73);ctx.lineTo(16,-32);ctx.quadraticCurveTo(0,-24,-16,-32);ctx.closePath();ctx.fill();
+  // belt + badge
+  ctx.fillStyle='#f4bf52';ctx.fillRect(-21,-37,42,7);ctx.fillStyle='#e75b46';ctx.beginPath();ctx.arc(0,-61,9,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#fff2ca';ctx.font='bold 10px Fredoka';ctx.textAlign='center';ctx.fillText('F',0,-57);
+  // arms
+  ctx.strokeStyle='#f3c9a1';ctx.lineWidth=11;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(-19,-79);ctx.lineTo(-34,-65+run*7);ctx.lineTo(-39,-53+run*7);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(19,-79);ctx.lineTo(32,-62-run*7);ctx.lineTo(40,-69-run*7);ctx.stroke();
+  // gloves
+  ctx.fillStyle='#f6d05f';ctx.beginPath();ctx.arc(-39,-52+run*7,8,0,Math.PI*2);ctx.arc(41,-70-run*7,8,0,Math.PI*2);ctx.fill();
+  // head and ears
+  ctx.fillStyle='#e9b88c';ctx.strokeStyle='#293c55';ctx.lineWidth=3;
+  ctx.beginPath();ctx.arc(-24,-111,9,0,Math.PI*2);ctx.arc(24,-111,9,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.arc(0,-113,29,0,Math.PI*2);ctx.fill();ctx.stroke();
+  // mask
+  ctx.fillStyle='#f05b52';ctx.beginPath();ctx.moveTo(-25,-121);ctx.quadraticCurveTo(0,-137,25,-121);ctx.lineTo(18,-106);ctx.quadraticCurveTo(0,-114,-18,-106);ctx.closePath();ctx.fill();
+  // eyes
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(-10,-116,7,8,0,0,Math.PI*2);ctx.ellipse(10,-116,7,8,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#26344c';ctx.beginPath();ctx.arc(-9,-115,3.2,0,Math.PI*2);ctx.arc(11,-115,3.2,0,Math.PI*2);ctx.fill();
+  if(player.blink>0){ctx.strokeStyle='#26344c';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-16,-116);ctx.lineTo(-5,-116);ctx.moveTo(5,-116);ctx.lineTo(16,-116);ctx.stroke()}
+  // silly moustache and grin
+  ctx.fillStyle='#5e493e';ctx.beginPath();ctx.ellipse(-6,-99,8,4,-.2,0,Math.PI*2);ctx.ellipse(6,-99,8,4,.2,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#8d463b';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,-99,7,.2,Math.PI-.2);ctx.stroke();
+  // hair curl
+  ctx.fillStyle='#654b42';ctx.beginPath();ctx.arc(-5,-140,8,0,Math.PI*2);ctx.arc(5,-138,7,0,Math.PI*2);ctx.fill();
+  ctx.restore();
+  if(player.boost>0){
+    ctx.save();ctx.globalAlpha=.6;ctx.fillStyle='#c9ef77';
+    for(let i=0;i<3;i++){const yy=y-35+i*17;ctx.beginPath();ctx.arc(x-47-i*9,yy,rand(6,11),0,Math.PI*2);ctx.fill()}
+    ctx.restore();
+  }
+}
+function drawParticles(){
+  for(const p of particles){
+    ctx.save();ctx.globalAlpha=clamp(p.life/(p.max||.8),0,1);
+    ctx.fillStyle=p.color;
+    if(p.kind==='cloud'){ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.arc(p.x+p.size*.8,p.y-4,p.size*.8,0,Math.PI*2);ctx.fill()}
+    else{ctx.beginPath();ctx.arc(p.x,p.y,p.size*.55,0,Math.PI*2);ctx.fill()}
+    ctx.restore();
+  }
+}
+function draw(){
+  ctx.save();
+  if(shake>0)ctx.translate(rand(-shake,shake),rand(-shake,shake));
+  drawBackground();
+  for(const f of foods)drawFood(f);
+  for(const o of obstacles)drawObstacle(o);
+  drawCharacter();
+  drawParticles();
+  if(state==='playing'&&player.gas>85){
+    ctx.save();ctx.fillStyle='#233853';ctx.font='bold 16px Fredoka';ctx.fillText('FULL OF BEANS!',player.x-62,player.y-165);ctx.restore();
+  }
+  ctx.restore();
+}
+function loop(now){
+  if(state!=='playing')return;
+  const dt=Math.min(.034,(now-lastTime)/1000||.016);lastTime=now;
+  update(dt);draw();
+  if(state==='playing')requestAnimationFrame(loop);
+}
+function idleDraw(){if(state!=='playing'){distance+=.15;draw();requestAnimationFrame(idleDraw)}}
+function onKey(e){
+  if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();
+  if((e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW')&&state==='playing')jump();
+  if((e.code==='KeyF'||e.code==='ShiftLeft'||e.code==='ShiftRight'||e.code==='ArrowRight')&&state==='playing')fartBoost();
+  if(e.code==='Enter'&&(state==='ready'||state==='over'))startGame();
+}
+window.addEventListener('keydown',onKey);
+document.getElementById('jumpBtn').addEventListener('pointerdown',e=>{e.preventDefault();jump()});
+document.getElementById('fartBtn').addEventListener('pointerdown',e=>{e.preventDefault();fartBoost()});
+canvas.addEventListener('pointerdown',e=>{if(state==='playing'){const r=canvas.getBoundingClientRect();const x=e.clientX-r.left;if(x>r.width*.62)fartBoost();else jump()}});
+syncAudioButtons();draw();requestAnimationFrame(idleDraw);
+})();
+</script>
+</body>
+</html>
