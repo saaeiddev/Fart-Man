@@ -217,7 +217,7 @@ function syncAudioButtons(){
   const m=document.getElementById('musicToggle'),s=document.getElementById('soundToggle');
   m.textContent=musicOn?'♫ MUSIC ON':'♫ MUSIC OFF';m.classList.toggle('off',!musicOn);
   s.textContent=sfxOn?'🔊 SFX ON':'🔇 SFX OFF';s.classList.toggle('off',!sfxOn);
-  if(audio){audio.music.gain.setTargetAtTime(musicOn?.26:0,audio.ac.currentTime,.04);audio.sfx.gain.setTargetAtTime(sfxOn?1:0,audio.ac.currentTime,.025)}
+  if(audio){audio.music.gain.setTargetAtTime(musicOn ? .26 : 0,audio.ac.currentTime,.04);audio.sfx.gain.setTargetAtTime(sfxOn?1:0,audio.ac.currentTime,.025)}
 }
 document.getElementById('musicToggle').addEventListener('click',()=>{musicOn=!musicOn;ensureAudio();if(musicOn)startMusic();else stopMusic();syncAudioButtons()});
 document.getElementById('soundToggle').addEventListener('click',()=>{sfxOn=!sfxOn;ensureAudio();syncAudioButtons()});
